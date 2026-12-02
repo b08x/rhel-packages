@@ -50,5 +50,5 @@ cat vendor-deps/git-sources.conf >> .cargo/config.toml
 %{_bindir}/eww
 
 %changelog
-* Wed Dec 02 2026 Packager <packager@example.com> - 0.1.0-1
+* Wed Dec 02 2026 Robert Pannick <rwpannick@gmail.com> - 0.6.0-16
 - Initial package
