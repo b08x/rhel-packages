@@ -27,23 +27,19 @@ BuildRequires:  cargo-rpm-macros
 # debugsource trips brp-mangle-shebangs on vendored crate inner attrs (xh, atac)
 %global debug_package %{nil}
 
-# Uncomment if the dependency tree pulls aws-lc-sys (rustls/reqwest): its
-# bundled jitterentropy errors on RPM's -O2 (see AGENTS.md)
-#%global build_cflags %(echo "%{build_cflags}" | sed 's/ *-O2//g')
-
 %description
 Elkowars Wacky Widgets is a standalone widget system made in Rust that allows you to implement your own, custom widgets in any window manager
 
 %prep
-%autosetup -n %{name}-%{version} -p1 -a1
-#%cargo_prep -v vendor
-cargo update -p time@0.3.34 --offline
+%autosetup -p1
+tar xf %{SOURCE1}
+cargo update -p time@0.3.34
 
 %build
-cargo build --offline --release
+cargo build --release
 
 %install
-%cargo_install
+install -Dm755 target/release/%{name} %{buildroot}%{_bindir}/%{name}
 
 %files
 %license LICENSE
