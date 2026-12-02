@@ -4,15 +4,16 @@
 %global source_name SwayOSD
 
 Name:           swayosd
-Version:		0.1.0
+Version:		0.3.2
 Release:		1%{?git_rel}%{?dist}
 Summary:		A GTK based on screen display for keyboard shortcuts like caps-lock and volume.
 License:		GPL-3.0
 Group:          Productivity
 
 Url:			https://github.com/ErikReider/SwayOSD
-Source:			%{url}/archive/%{commit}/%{name}-main-%{commit}.tar.gz
-Source1:		swayosd-%{commit}-vendor.tar.xz
+#Source:			%{url}/archive/%{commit}/%{name}-main-%{commit}.tar.gz
+Source:        %{url}/archive/refs/tags/v%{version}.tar.gz
+Source1:		vendor.tar.zst
 Source2:		swayosd.sysusers
 # Makefile to make vendor tar.xz
 Source3:		Makefile
@@ -38,7 +39,7 @@ BuildRequires:	systemd
 An OSD window for common actions like volume and capslock.
 
 %prep
-%autosetup -n %{source_name}-%{commit} -p1 -a1
+%autosetup -n %{source_name}-%{version} -p1 -a1
 %cargo_prep -v vendor
 
 
