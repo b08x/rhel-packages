@@ -1,12 +1,24 @@
-Name:           eww-wayland
+Name:           eww
 Version:        0.6.0
-Release:        1%{?dist}
-Summary:        ElKowars wacky widgets for Wayland
+Release:        16%{?dist}
+Summary:        ElKowars wacky widgets
 
 License:        MIT
 URL:            https://github.com/elkowar/eww
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 Source1:        vendor.tar.zst
+
+BuildRequires:  atk-devel
+BuildRequires:  cairo-devel
+BuildRequires:  cargo
+BuildRequires:  dbus-devel
+BuildRequires:  gdk-pixbuf2-devel
+BuildRequires:  glib2-devel
+BuildRequires:  gtk-layer-shell-devel
+BuildRequires:  gtk3-devel
+BuildRequires:  libdbusmenu-gtk3-devel
+BuildRequires:  pango-devel
+BuildRequires:  rustc
 
 BuildRequires:  cargo-rpm-macros
 
@@ -20,7 +32,7 @@ BuildRequires:  cargo-rpm-macros
 #%global build_cflags %(echo "%{build_cflags}" | sed 's/ *-O2//g')
 
 %description
-ElKowars wacky widgets for Wayland
+ElKowars wacky widgets
 
 %prep
 %autosetup -n %{name}-%{version} -p1 -a 1
@@ -35,7 +47,7 @@ cat vendor-deps/git-sources.conf >> .cargo/config.toml
 
 %files
 %license LICENSE
-%{_bindir}/eww-wayland
+%{_bindir}/eww
 
 %changelog
 * Wed Dec 02 2026 Packager <packager@example.com> - 0.1.0-1
