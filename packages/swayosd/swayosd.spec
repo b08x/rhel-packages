@@ -14,9 +14,6 @@ Url:			https://github.com/ErikReider/SwayOSD
 #Source:			%{url}/archive/%{commit}/%{name}-main-%{commit}.tar.gz
 Source:        %{url}/archive/refs/tags/v%{version}.tar.gz
 Source1:		vendor.tar.zst
-Source2:		swayosd.sysusers
-# Makefile to make vendor tar.xz
-Source3:		Makefile
 
 BuildRequires:	rust
 BuildRequires:	cargo
