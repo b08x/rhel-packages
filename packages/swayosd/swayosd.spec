@@ -32,13 +32,17 @@ BuildRequires:	pulseaudio-libs
 BuildRequires:	systemd-rpm-macros
 BuildRequires:	systemd
 
+# Bin-only crate: do not install sources into the cargo registry
+%global cargo_install_lib false
+# debugsource trips brp-mangle-shebangs on vendored crate inner attrs (xh, atac)
+%global debug_package %{nil}
+
 %description
 An OSD window for common actions like volume and capslock.
 
 %prep
 %autosetup -n %{source_name}-%{version} -p1 -a1
 %cargo_prep -v vendor
-
 
 %build
 %meson
