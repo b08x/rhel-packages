@@ -42,7 +42,7 @@ An OSD window for common actions like volume and capslock.
 
 %prep
 %autosetup -n %{source_name}-%{version} -p1 -a1
-%cargo_prep -v vendor
+#%cargo_prep -v vendor
 
 %build
 %meson

@@ -36,7 +36,7 @@ Elkowars Wacky Widgets is a standalone widget system made in Rust that allows yo
 
 %prep
 %autosetup -n %{name}-%{version} -p1 -a1
-%cargo_prep -v vendor
+#%cargo_prep -v vendor
 cargo update -p time@0.3.34 --offline
 
 %build
