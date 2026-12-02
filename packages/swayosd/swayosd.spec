@@ -2,18 +2,20 @@
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 %global git_rel .git%{shortcommit}
 %global source_name SwayOSD
+%global alt_pkg_name swayosd
 
 Name:           swayosd
 Version:		0.3.2
-Release:		1%{?git_rel}%{?dist}
+Release:		1%{?dist}
 Summary:		A GTK based on screen display for keyboard shortcuts like caps-lock and volume.
 License:		GPL-3.0
 Group:          Productivity
 
-Url:			https://github.com/ErikReider/SwayOSD
-#Source:			%{url}/archive/%{commit}/%{name}-main-%{commit}.tar.gz
-Source:        %{url}/archive/refs/tags/v%{version}.tar.gz
+Url:			https://github.com/ErikReider/swayosd
+VCS:            {{{ git_repo_vcs }}}
+Source:         {{{ git_repo_pack }}}
 Source1:		vendor.tar.zst
+
 
 BuildRequires:	rust
 BuildRequires:	cargo
@@ -41,8 +43,7 @@ BuildRequires:	systemd
 An OSD window for common actions like volume and capslock.
 
 %prep
-%autosetup -n %{source_name}-%{version} -p1 -a1
-#%cargo_prep -v vendor
+{{{ git_repo_setup_macro }}}
 
 %build
 %meson
@@ -56,9 +57,6 @@ An OSD window for common actions like volume and capslock.
 rm %{buildroot}/usr/share/licenses/swayosd/LICENSE
 #mkdir -p %{buildroot}%{_unitdir}
 #mv %{buildroot}%{_libdir}/systemd/system/swayosd-libinput-backend.service %{buildroot}%{_unitdir}/swayosd-libinput-backend.service
-
-%pre
-%sysusers_create_compat %{SOURCE2}
 
 %files
 %doc LICENSE LICENSE.dependencies
