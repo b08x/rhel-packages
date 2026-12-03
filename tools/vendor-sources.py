@@ -491,10 +491,11 @@ def vendor_cargo(spec, spec_text):
     for line in spec_text.splitlines():
         m = re.match(r"^Patch\d*:\s*(\S+)", line)
         if m:
-            patch_path = Path(m.group(1))
+            patch_path = Path(m.group(1)).resolve()
             if patch_path.is_file():
                 subprocess.run(["patch", "-p1", "-i", str(patch_path)], cwd=d, check=True)
                 changed = True
+    
     # zig closure for cargo trees whose (sub)builds invoke zig (herdr's
     # ghostty-sys); the spec opts in via a zig-pkg.tar Source
     if ZIGSRC.search(spec_text):
