@@ -34,5 +34,5 @@ cat vendor-deps/git-sources.conf >> .cargo/config.toml
 %{_bindir}/rpmcrab
 
 %changelog
-* Thu Dec 03 2026 Robert Pannick <rwpannick@gmail.com> - 0.1.0-1
+* Thu Dec 03 2026 Robert Pannick <rwpannick@gmail.com> - 0.4.4-1
 - Initial package
