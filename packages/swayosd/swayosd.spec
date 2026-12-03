@@ -21,6 +21,7 @@ BuildRequires:	cargo
 BuildRequires:	cargo-rpm-macros >= 25
 BuildRequires:	meson
 BuildRequires:	gtk3-devel
+BuildRequires:  gtk4-devel
 BuildRequires:	glib2-devel
 BuildRequires:	sassc
 BuildRequires:	libudev-devel
