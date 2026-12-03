@@ -42,7 +42,7 @@ BuildRequires:	systemd
 An OSD window for common actions like volume and capslock.
 
 %prep
-%autosetup -p1 -a1
+%autosetup -n %{source_name}-%{version} -p1 -a1
 %cargo_prep -v vendor-deps
 if [ -s vendor-deps/git-sources.conf ]; then
     cat vendor-deps/git-sources.conf >> .cargo/config.toml
