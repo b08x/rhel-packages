@@ -31,15 +31,17 @@ BuildRequires:  cargo-rpm-macros
 Elkowars Wacky Widgets is a standalone widget system made in Rust that allows you to implement your own, custom widgets in any window manager
 
 %prep
-%autosetup -p1
-tar xf %{SOURCE1}
-cargo update -p time@0.3.34
+%autosetup -p1 -a1
+%cargo_prep -v vendor-deps
+if [ -s vendor-deps/git-sources.conf ]; then
+    cat vendor-deps/git-sources.conf >> .cargo/config.toml
+fi
 
 %build
-cargo build --release
+%cargo_build
 
 %install
-install -Dm755 target/release/%{name} %{buildroot}%{_bindir}/%{name}
+install -Dm755 target/rpm/%{name} %{buildroot}%{_bindir}/%{name}
 
 %files
 %license LICENSE
