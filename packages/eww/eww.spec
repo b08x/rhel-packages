@@ -7,6 +7,7 @@ License:        MIT
 URL:            https://github.com/elkowar/eww
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 Source1:        vendor.tar.zst
+Patch0:         0001-update-time-crate.patch
 
 BuildRequires:  atk-devel
 BuildRequires:  cairo-devel
