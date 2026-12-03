@@ -12,8 +12,7 @@ License:		GPL-3.0
 Group:          Productivity
 
 Url:			https://github.com/ErikReider/swayosd
-VCS:            {{{ git_repo_vcs }}}
-Source:         {{{ git_repo_pack }}}
+Source:         %{url}/archive/refs/tags/v%{version}.tar.gz
 Source1:		vendor.tar.zst
 
 
@@ -43,7 +42,8 @@ BuildRequires:	systemd
 An OSD window for common actions like volume and capslock.
 
 %prep
-{{{ git_repo_setup_macro }}}
+%autosetup -n %{source_name}-%{version} -p1 -a1
+%cargo_prep -v vendor
 
 %build
 %meson
