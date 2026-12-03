@@ -348,7 +348,7 @@ def fetch_zig_closure(src_tree):
 
 # ---- cargo patch filtering -----------------------------------------------------
 
-def drop_unvendored_git_patches(ws):
+def drop_unvendored_git_patches(ws, vendor_dir):
     """[patch.crates-io] GIT entries for crates nothing in the graph depends
     on are never vendored, yet cargo validates every patch entry against its
     source and aborts offline — drop them from the tree the binary build
@@ -374,8 +374,8 @@ def drop_unvendored_git_patches(ws):
                 m = re.match(r"([A-Za-z0-9_-]+)\s*=\s*\{\s*git", line)
                 if m:
                     crate = m.group(1)
-                    vendored = (Path(ws) / "vendor-deps" / crate).is_dir() or \
-                        bool(list((Path(ws) / "vendor-deps").glob(crate + "-[0-9]*")))
+                    vendored = (vendor_dir / crate).is_dir() or \
+                        bool(list(vendor_dir.glob(crate + "-[0-9]*")))
                     if not vendored:
                         log(f"dropping unvendored git patch entry: {crate} ({cm})")
                         dropped = True
@@ -486,16 +486,28 @@ def vendor_cargo(spec, spec_text):
     d = extract_source0(src_file)
     check_prep_topdir(spec, d if d != Path(".") else None)
     # submodules (gitlinked vendor trees) must be in place before vendoring
-    # and before the zig closure scan
-    changed = fetch_submodules(d, url)
+    # and before the zig closure scan; %prep cannot fetch them, so fold the
+    # overlay into Source0 NOW — before the spec patches are applied (%prep
+    # re-applies those itself) and before vendor-deps exists in the tree
+    if fetch_submodules(d, url):
+        repack_dir(d, src_file)
+    # Patch* entries belong to %prep: %autosetup applies them there exactly
+    # once. Apply them here ONLY to compute the vendored closure, with
+    # %autosetup's own flags (--fuzz=0) so a patch that would fail in %prep
+    # fails HERE at SRPM time — and NEVER fold them into Source0: a patched
+    # tarball makes %autosetup apply every hunk twice (eww: 3/3 hunks
+    # FAILED on the already-bumped Cargo.lock)
+    patches = []
     for line in spec_text.splitlines():
         m = re.match(r"^Patch\d*:\s*(\S+)", line)
         if m:
             patch_path = Path(m.group(1)).resolve()
             if patch_path.is_file():
-                subprocess.run(["patch", "-p1", "-i", str(patch_path)], cwd=d, check=True)
-                changed = True
-    
+                subprocess.run(["patch", "-p1", "--fuzz=0",
+                                "--no-backup-if-mismatch", "-f",
+                                "-i", str(patch_path)], cwd=d, check=True)
+                patches.append(patch_path)
+
     # zig closure for cargo trees whose (sub)builds invoke zig (herdr's
     # ghostty-sys); the spec opts in via a zig-pkg.tar Source
     if ZIGSRC.search(spec_text):
@@ -518,17 +530,24 @@ def vendor_cargo(spec, spec_text):
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
         die("cargo vendor failed")
-    if drop_unvendored_git_patches(ws):
-        changed = True
-    if changed:
-        repack_dir(d, src_file)
-    Path("git-sources.conf").write_text(git_source_blocks(r.stdout))
+    # move the vendored closure OUT of the tree before any Source0 repack:
+    # shipping it inside Source0 duplicates Source1 (~70 MB SRPM bloat)
+    shutil.rmtree("vendor-deps", ignore_errors=True)  # stale from a previous run
+    shutil.move(str(ws / "vendor-deps"), "vendor-deps")
     # trees that ship their own vendor/ keep it for the patches: our vendored
     # deps go to a SEPARATE dir — a merged dir breaks (registry replacement
     # demands checksums the patched copies lack, and drops the vendored ones)
-    shutil.rmtree("vendor-deps", ignore_errors=True)  # stale from a previous run
-    shutil.move(str(ws / "vendor-deps"), "vendor-deps")
-    shutil.move("git-sources.conf", "vendor-deps/git-sources.conf")
+    Path("vendor-deps/git-sources.conf").write_text(git_source_blocks(r.stdout))
+    # drop the unvendored [patch.crates-io] git entries %cargo_prep would
+    # die on offline; that edit must be folded into Source0 (no spec patch
+    # redoes it) — but un-apply the spec patches first: %prep re-applies
+    # them onto the pristine tarball exactly once
+    if drop_unvendored_git_patches(ws, Path("vendor-deps")):
+        for patch_path in reversed(patches):
+            subprocess.run(["patch", "-R", "-p1", "--fuzz=0",
+                            "--no-backup-if-mismatch", "-f",
+                            "-i", str(patch_path)], cwd=d, check=True)
+        repack_dir(d, src_file)
     subprocess.run(["tar", "--zstd", "-cf", "vendor.tar.zst", "vendor-deps"],
                    check=True)
     shutil.rmtree("vendor-deps")
@@ -579,12 +598,18 @@ def _is_vendor_archive(p):
 
 def vendor_fingerprint(spec, script):
     # every input that determines the vendor archive: spec bytes, this
-    # script, the (non-vendor) source archives and the toolchain packages.
+    # script, the spec patches (they change which crates get vendored),
+    # the (non-vendor) source archives and the toolchain packages.
     # A matching .vendor-ok stamp + present archive skips re-vendoring.
     h = hashlib.sha256()
     for p in (spec, script):
         try:
             h.update(p.read_bytes())
+        except OSError:
+            pass
+    for m in re.finditer(r"^Patch\d*:\s*(\S+)", spec.read_text(), re.M):
+        try:
+            h.update(Path(m.group(1)).resolve().read_bytes())
         except OSError:
             pass
     paths = sorted(
